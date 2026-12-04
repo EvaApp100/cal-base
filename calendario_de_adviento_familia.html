@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8B111C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Adviento Familia">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦌</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%238B111C'/><text x='50' y='72' font-size='64' text-anchor='middle'>🦌</text></svg>">
+<title>Calendario de Adviento · Familia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+/* ---------- Paletas Festivas ---------- */
+:root {
+  --bg-top: #9B1320;
+  --bg-bottom: #570810;
+  --header-text: #FFFDF7;
+  --header-sub: #FDE8C8;
+  --surface: #FFFDF7;
+  --surface-alt: #F7EFE1;
+  --fg: #2A1815;
+  --muted: #6E544F;
+  --gold: #D4AF37;
+  --gold-bright: #F4D059;
+  --gold-soft: #FDF3D2;
+  --gold-ink: #4A3200;
+  --pine: #1B5E3A;
+  --pine-soft: #E1F2E8;
+  --pine-ink: #FFFFFF;
+  --red: #C62828;
+  --red-soft: #FDE8E8;
+  --shadow: 0 6px 20px rgba(32, 3, 6, 0.28);
+  --card-shadow: 0 4px 12px rgba(42, 12, 14, 0.14);
+  --font-display: "Fredoka", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, sans-serif;
+}
+
+:root[data-palette="bosque"] {
+  --bg-top: #144D33;
+  --bg-bottom: #0B2D1E;
+  --header-text: #FFFDF7;
+  --header-sub: #D6EFE1;
+  --surface: #FFFDF8;
+  --surface-alt: #EDF5F0;
+  --fg: #15291F;
+  --muted: #4D695B;
+  --gold: #D4AF37;
+  --gold-bright: #F5D565;
+  --gold-soft: #FDF4D7;
+  --gold-ink: #422D00;
+  --pine: #B91C1C;
+  --pine-soft: #FEE2E2;
+  --pine-ink: #FFFFFF;
+  --red: #C62828;
+  --red-soft: #FDE8E8;
+  --shadow: 0 6px 20px rgba(4, 20, 12, 0.34);
+}
+
+:root[data-palette="noche"] {
+  --bg-top: #132238;
+  --bg-bottom: #0A1220;
+  --header-text: #FFFDF7;
+  --header-sub: #D5E2F5;
+  --surface: #1B2C47;
+  --surface-alt: #243859;
+  --fg: #FFFBF2;
+  --muted: #B6C6DF;
+  --gold: #E5B94C;
+  --gold-bright: #FFE082;
+  --gold-soft: #3B311B;
+  --gold-ink: #FFE9A8;
+  --pine: #2E8B57;
+  --pine-soft: #1B3D2F;
+  --pine-ink: #FFFFFF;
+  --red: #E04F4F;
+  --red-soft: #422024;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  background-attachment: fixed;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden;
+}
+
+/* ---------- Canvas Nieve y Confeti ---------- */
+#snow-canvas, #confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#snow-canvas { z-index: 1; }
+#confetti-canvas { z-index: 80; }
+
+.wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+/* ---------- Guirnalda Superior de Luces ---------- */
+.lights-garland {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: env(safe-area-inset-top, 0px) 4px 4px;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.bulb {
+  position: relative;
+  width: 14px;
+  height: 20px;
+  border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+  margin-top: 8px;
+  animation: twinkle 1.8s infinite alternate ease-in-out;
+}
+.bulb::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 3px;
+  width: 8px;
+  height: 6px;
+  background: #2C2C2C;
+  border-radius: 2px;
+}
+.bulb:nth-child(4n+1) { background: #FF4D4D; box-shadow: 0 3px 12px #FF4D4D; animation-delay: 0s; }
+.bulb:nth-child(4n+2) { background: #FFD54F; box-shadow: 0 3px 12px #FFD54F; animation-delay: 0.45s; }
+.bulb:nth-child(4n+3) { background: #4ADE80; box-shadow: 0 3px 12px #4ADE80; animation-delay: 0.9s; }
+.bulb:nth-child(4n+4) { background: #60A5FA; box-shadow: 0 3px 12px #60A5FA; animation-delay: 1.35s; }
+
+@keyframes twinkle {
+  0% { opacity: 0.55; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1.06); }
+}
+
+/* ---------- Cabecera Navideña con Reno ---------- */
+header.hero {
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 247, 0.16);
+  backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(244, 208, 89, 0.55);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--header-text);
+}
+
+.top-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.icon-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(244, 208, 89, 0.6);
+  background: rgba(255, 253, 247, 0.15);
+  backdrop-filter: blur(6px);
+  color: var(--header-text);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.icon-btn:hover { background: rgba(255, 253, 247, 0.25); }
+.icon-btn:active { transform: scale(0.96); }
+
+.hero-banner {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 480px) {
+  .hero-banner {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.reindeer-box {
+  width: 100%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255,253,247,0.22) 0%, rgba(255,253,247,0.04) 70%);
+  border: 2px dashed rgba(244, 208, 89, 0.55);
+  border-radius: 26px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  animation: gentleFloat 3.4s ease-in-out infinite;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+
+.reindeer-nose {
+  animation: noseGlow 1.6s infinite alternate ease-in-out;
+}
+
+@keyframes noseGlow {
+  0% { fill: #D32F2F; filter: drop-shadow(0 0 2px #FF5252); }
+  100% { fill: #FF5252; filter: drop-shadow(0 0 8px #FF8A80); }
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 5vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0 0 6px;
+  color: var(--header-text);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--header-sub);
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+/* ---------- Tarjeta de Progreso estilo Pergamino & Bastón ---------- */
+.progress-card {
+  position: relative;
+  background: var(--surface);
+  border: 2.5px solid var(--gold);
+  border-radius: 22px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.progress-stats b {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.progress-stats span {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.candy-track {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--gold);
+  overflow: hidden;
+  padding: 2px;
+}
+
+.candy-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--red),
+    var(--red) 8px,
+    #FFFFFF 8px,
+    #FFFFFF 16px
+  );
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.today-btn {
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 16px;
+  border: 2px solid var(--gold-bright);
+  background: linear-gradient(135deg, var(--pine) 0%, #13462B 100%);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.98rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(27, 94, 58, 0.3);
+  transition: transform 0.15s ease;
+}
+
+.today-btn:active { transform: scale(0.97); }
+.today-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* ---------- Semanas y Cuadrícula ---------- */
+.week-block {
+  margin-top: 28px;
+}
+
+.week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(255, 253, 247, 0.13);
+  border: 1px solid rgba(244, 208, 89, 0.35);
+}
+
+.week-head h2 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--header-text);
+}
+
+.week-badge {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--gold-bright);
+  color: var(--gold-ink);
+  white-space: nowrap;
+}
+
+.doors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 13px;
+}
+
+@media (max-width: 390px) {
+  .doors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+
+/* ---------- Ventanitas / Puertas de Adviento ---------- */
+.door {
+  position: relative;
+  border-radius: 22px;
+  min-height: 162px;
+  padding: 14px 12px;
+  border: 2.5px solid var(--gold);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+/* Detalle interior tipo sello postal / ventana */
+.door::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(212, 175, 55, 0.45);
+  pointer-events: none;
+}
+
+.door:hover { transform: translateY(-2px); }
+.door:active { transform: scale(0.96); }
+
+.door-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1;
+}
+
+.door-num {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--red);
+}
+
+.door-corner {
+  font-size: 0.95rem;
+}
+
+.door-center {
+  font-size: 2.3rem;
+  line-height: 1.1;
+  margin: 4px 0;
+  z-index: 1;
+}
+
+.door-tag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1;
+}
+
+/* Estado: Futuro bloqueado */
+.door[data-state="locked"] {
+  background: rgba(255, 253, 247, 0.14);
+  backdrop-filter: blur(4px);
+  border: 2px dashed rgba(244, 208, 89, 0.5);
+  color: var(--header-text);
+  box-shadow: none;
+}
+.door[data-state="locked"]::after { display: none; }
+.door[data-state="locked"] .door-num { color: var(--gold-bright); opacity: 0.9; }
+.door[data-state="locked"] .door-center { font-size: 1.55rem; opacity: 0.85; }
+.door[data-state="locked"] .door-tag {
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--header-sub);
+  font-weight: 700;
+}
+
+/* Animación de sacudida al tocar un día futuro */
+.door.shake {
+  animation: doorShake 0.42s ease;
+}
+@keyframes doorShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-2deg); }
+  40% { transform: translateX(6px) rotate(2deg); }
+  60% { transform: translateX(-4px) rotate(-1deg); }
+  80% { transform: translateX(4px) rotate(1deg); }
+}
+
+/* Estado: Disponible (sin abrir aún) */
+.door[data-state="ready"] {
+  background: linear-gradient(165deg, #FFFDF7 0%, #FDF2D0 100%);
+  border-color: var(--gold);
+}
+.door[data-state="ready"] .door-tag {
+  background: var(--gold);
+  color: var(--gold-ink);
+}
+
+/* Destacado especial para HOY */
+.door[data-state="ready"][data-today="1"] {
+  border-width: 3px;
+  border-color: var(--pine);
+  background: linear-gradient(165deg, #FFFDF7 0%, #E3F5EB 100%);
+  animation: todayBounce 2.2s infinite ease-in-out;
+}
+.door[data-state="ready"][data-today="1"] .door-tag {
+  background: var(--pine);
+  color: #FFFFFF;
+}
+
+@keyframes todayBounce {
+  0%, 100% { box-shadow: 0 4px 16px rgba(244, 208, 89, 0.45); transform: scale(1); }
+  50% { box-shadow: 0 8px 26px rgba(244, 208, 89, 0.85); transform: scale(1.025); }
+}
+
+/* Estado: Abierto */
+.door[data-state="opened"] {
+  background: var(--surface);
+  border-color: var(--red);
+}
+.door[data-state="opened"] .door-tag {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+/* Estado: Cumplido con sello verde pino y dorado */
+.door[data-state="done"] {
+  background: linear-gradient(165deg, var(--surface) 0%, var(--pine-soft) 100%);
+  border-color: var(--pine);
+}
+.door[data-state="done"] .door-num { color: var(--pine); }
+.door[data-state="done"] .door-tag {
+  background: var(--pine);
+  color: var(--pine-ink);
+}
+
+.door-preview {
+  font-size: 0.78rem;
+  color: var(--fg);
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.25;
+  z-index: 1;
+}
+
+/* ---------- Modal Festivo de Reto y Ajustes ---------- */
+.modal-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-wrap[data-open="1"] { display: flex; }
+
+@media (min-width: 600px) {
+  .modal-wrap { align-items: center; padding: 20px; }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 4, 6, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+.modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top: 4px solid var(--gold);
+  border-radius: 28px 28px 0 0;
+  padding: 20px 20px calc(26px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.35);
+  animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 600px) {
+  .modal-box {
+    border: 3px solid var(--gold);
+    border-radius: 28px;
+    padding: 26px;
+  }
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(28px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.modal-week {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pine);
+  background: var(--pine-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.close-btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  background: var(--surface-alt);
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.challenge-hero {
+  position: relative;
+  background: linear-gradient(160deg, var(--gold-soft) 0%, var(--surface-alt) 100%);
+  border: 2px solid var(--gold);
+  border-radius: 22px;
+  padding: 22px 18px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.challenge-emoji {
+  font-size: 3.8rem;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  display: inline-block;
+  animation: emojiHop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes emojiHop {
+  0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+  70% { transform: scale(1.15) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.challenge-day {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  margin: 0 0 10px;
+  color: var(--red);
+}
+
+.challenge-text {
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.55;
+  margin: 0;
+  color: var(--fg);
+}
+
+.memory-box { margin-bottom: 16px; }
+.memory-box label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+
+.memory-box textarea, .field input, .field select, .field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--gold);
+  background: var(--surface-alt);
+  color: var(--fg);
+  font: inherit;
+}
+
+.memory-box textarea { min-height: 76px; resize: vertical; }
+
+.btn-row { display: flex; flex-direction: column; gap: 10px; }
+
+.btn {
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 15px;
+  border: 1.5px solid var(--gold);
+  background: var(--surface-alt);
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.98rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.14s ease;
+}
+
+.btn:active { transform: scale(0.98); }
+
+.btn.primary {
+  background: linear-gradient(135deg, var(--red) 0%, #9E1B1B 100%);
+  border-color: var(--gold-bright);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(198, 40, 40, 0.25);
+}
+
+.btn.done-active {
+  background: linear-gradient(135deg, var(--pine) 0%, #13462B 100%);
+  border-color: var(--gold-bright);
+  color: #FFFFFF;
+}
+
+/* ---------- Ajustes y Edición ---------- */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-weight: 800; font-size: 0.86rem; margin-bottom: 5px; }
+.field small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+
+.palette-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.pal-btn {
+  min-height: 46px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1.5px solid var(--gold);
+  background: var(--surface-alt);
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pal-btn[aria-pressed="true"] {
+  background: var(--pine);
+  color: #FFFFFF;
+  border-color: var(--gold-bright);
+}
+
+.day-edit-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.day-edit-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.day-edit-top input {
+  width: 58px;
+  text-align: center;
+  padding: 6px;
+  background: var(--surface);
+}
+
+.day-edit-item textarea { background: var(--surface); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(14px);
+  background: #FFFDF7;
+  color: #2A1815;
+  border: 2px solid var(--gold);
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  z-index: 90;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  text-align: center;
+  max-width: 90vw;
+}
+
+.toast[data-show="1"] {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<!-- Guirnalda de luces navideñas -->
+<div class="lights-garland" aria-hidden="true">
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="top-bar">
+      <div class="date-pill" id="date-indicator">🎄 <span>Cargando fecha…</span></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="snow-btn" type="button" aria-pressed="true">❄️ Nieve</button>
+        <button class="icon-btn" id="install-btn" type="button" hidden>📲 Instalar</button>
+        <button class="icon-btn" id="settings-btn" type="button">⚙️ Personalizar</button>
+      </div>
+    </div>
+
+    <div class="hero-banner">
+      <!-- Ilustración SVG de Reno Navideño con gorro y bufanda -->
+      <div class="reindeer-box" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Astas -->
+          <path d="M40 42 C30 28, 22 22, 18 14 M28 28 C34 22, 36 16, 36 12 M23 22 C16 24, 12 22, 10 18" stroke="#6D4C41" stroke-width="5" stroke-linecap="round"/>
+          <path d="M80 42 C90 28, 98 22, 102 14 M92 28 C86 22, 84 16, 84 12 M97 22 C104 24, 108 22, 110 18" stroke="#6D4C41" stroke-width="5" stroke-linecap="round"/>
+          <!-- Orejas -->
+          <ellipse cx="28" cy="50" rx="11" ry="6" transform="rotate(-22 28 50)" fill="#8D6E63"/>
+          <ellipse cx="92" cy="50" rx="11" ry="6" transform="rotate(22 92 50)" fill="#8D6E63"/>
+          <!-- Bufanda verde -->
+          <rect x="34" y="88" width="52" height="16" rx="8" fill="#1B5E3A"/>
+          <path d="M46 88 V104 M60 88 V104 M74 88 V104" stroke="#F4D059" stroke-width="3"/>
+          <rect x="70" y="96" width="13" height="20" rx="5" fill="#1B5E3A"/>
+          <!-- Cabeza -->
+          <rect x="32" y="38" width="56" height="54" rx="26" fill="#A1887F"/>
+          <!-- Gorro de Papá Noel -->
+          <path d="M38 40 C42 18, 76 16, 86 38 Z" fill="#C62828"/>
+          <rect x="34" y="34" width="52" height="10" rx="5" fill="#FFFDF7"/>
+          <circle cx="88" cy="38" r="7" fill="#FFFDF7"/>
+          <!-- Ojos alegres -->
+          <circle cx="47" cy="58" r="4.5" fill="#2A1815"/>
+          <circle cx="73" cy="58" r="4.5" fill="#2A1815"/>
+          <circle cx="48.5" cy="56.5" r="1.5" fill="#FFFFFF"/>
+          <circle cx="74.5" cy="56.5" r="1.5" fill="#FFFFFF"/>
+          <!-- Mofletes -->
+          <circle cx="40" cy="68" r="5" fill="#FF8A80" opacity="0.6"/>
+          <circle cx="80" cy="68" r="5" fill="#FF8A80" opacity="0.6"/>
+          <!-- Hocico y nariz roja brillante -->
+          <ellipse cx="60" cy="73" rx="17" ry="12" fill="#D7CCC8"/>
+          <circle class="reindeer-nose" cx="60" cy="68" r="7" fill="#E53935"/>
+          <circle cx="58" cy="66" r="2" fill="#FFCDD2"/>
+          <path d="M53 77 Q60 83 67 77" stroke="#4E342E" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 id="app-title">Calendario de Adviento · Familia</h1>
+        <p class="subtitle" id="app-subtitle">24 pequeños retos y planes mágicos para disfrutar juntos cada día hasta Nochebuena.</p>
+      </div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-top">
+        <div class="progress-stats">
+          <b id="progress-text">⭐ 0 de 24 retos cumplidos</b>
+          <span id="progress-sub">Abre la ventanita de hoy para descubrir el plan</span>
+        </div>
+        <button class="today-btn" id="open-today-btn" type="button">🎁 Abrir día de hoy</button>
+      </div>
+      <div class="candy-track" aria-hidden="true"><i class="candy-fill" id="progress-bar" style="width:0%"></i></div>
+    </div>
+  </header>
+
+  <main id="calendar-root"></main>
+</div>
+
+<div class="modal-wrap" id="modal">
+  <div class="backdrop" id="modal-backdrop"></div>
+  <div class="modal-box" role="dialog" aria-modal="true" id="modal-content"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Datos Iniciales de los 24 Días ---------- */
+  var DEFAULT_DAYS = [
+    { day: 1, week: 1, emoji: "🎄", text: "Hoy toca misión secreta: cada uno debe esconder un adorno navideño por casa; el primero en encontrar todos los demás gana elegir la cena de mañana." },
+    { day: 2, week: 1, emoji: "❄️", text: "Concurso exprés de diseño: tenéis 10 minutos para hacer el copo de nieve de papel más original usando solo folios y tijeras." },
+    { day: 3, week: 1, emoji: "🎤", text: "Karaoke navideño: elegid un villancico y cantadlo cambiando la letra por cosas graciosas que os hayan pasado hoy." },
+    { day: 4, week: 1, emoji: "📸", text: "Reto de fotografía: haced la foto familiar más absurda o divertida posible usando algún gorro, bufanda o espumillón de casa." },
+    { day: 5, week: 1, emoji: "🍪", weekend: true, text: "Tarde de reposteros: toca preparar galletas navideñas o decorar magdalenas con lo que tengamos en la despensa." },
+    { day: 6, week: 1, emoji: "✨", weekend: true, text: "Excursión nocturna a ver las luces de Navidad de la ciudad o del barrio con parada obligatoria para tomar chocolate caliente." },
+    { day: 7, week: 1, emoji: "🎲", text: "Noche de juegos de mesa: hoy se apagan todas las pantallas después de cenar y jugamos dos partidas rápidas al juego que elijáis vosotros." },
+
+    { day: 8, week: 2, emoji: "🎬", text: "Adivina la película: cada uno representa con mímica una película navideña o de aventuras (sin hablar) hasta que los demás la acierten." },
+    { day: 9, week: 2, emoji: "💌", text: "Escribid una nota secreta de agradecimiento o un cumplido divertido y dejadla escondida en la almohada de otro miembro de la familia." },
+    { day: 10, week: 2, emoji: "🗼", text: "Reto de equilibrio: construid la torre más alta posible usando solo cartas, vasos de plástico o rollos de papel higiénico en 5 minutos." },
+    { day: 11, week: 2, emoji: "🧺", text: "Cena temática \"al revés\" o cena de picnic en el salón encima de una manta." },
+    { day: 12, week: 2, emoji: "🗺️", weekend: true, text: "Búsqueda del tesoro por toda la casa con pistas escritas que lleven a un pequeño premio dulce." },
+    { day: 13, week: 2, emoji: "🍿", weekend: true, text: "Maratón de cine navideño en pijama con palomitas caseras." },
+    { day: 14, week: 2, emoji: "🎁", text: "Operación solidaridad: elegid algún libro, juego o juguete en buen estado que ya no uséis para donarlo esta semana." },
+
+    { day: 15, week: 3, emoji: "🦌", text: "Concurso de dibujo a ciegas: dibujad un reno o un árbol de Navidad con los ojos vendados." },
+    { day: 16, week: 3, emoji: "🎧", text: "Hoy toca DJ por un día: cada uno elige tres canciones para crear la lista oficial de estas fiestas en casa." },
+    { day: 17, week: 3, emoji: "📖", text: "Reto del teléfono escacharrado: inventad una historia navideña absurda frase a frase entre todos." },
+    { day: 18, week: 3, emoji: "🏷️", text: "Diseñad y fabricad vuestras propias etiquetas personalizadas para los regalos de este año." },
+    { day: 19, week: 3, emoji: "🌲", weekend: true, text: "Tarde de manualidades: cread un centro de mesa o un adorno para la puerta usando piñas, ramas o material reciclado." },
+    { day: 20, week: 3, emoji: "🎪", weekend: true, text: "Paseo por un mercadillo navideño o feria local para elegir un adorno nuevo entre los dos." },
+    { day: 21, week: 3, emoji: "🧦", text: "Guerra de bolas de nieve... ¡con calcetines enrollados! 5 minutos de batalla campal en el salón antes de dormir." },
+
+    { day: 22, week: 4, emoji: "⛺", text: "Campamento en el salón: montad un fuerte con sábanas, cojines y linternas para leer un rato dentro." },
+    { day: 23, week: 4, emoji: "🥛", text: "Preparación del kit de bienvenida: dejad listo un detalle especial para la visita navideña (una nota, algo de comer o un dibujo)." },
+    { day: 24, week: 4, emoji: "🌟", text: "¡Hoy vale todo! Elegid juntos qué tradición nueva queréis estrenar esta noche en familia." }
+  ];
+
+  var WEEKS = [
+    { id: 1, title: "🎅 Semana 1 · Arrancando el ambiente", range: "Días 1 al 7" },
+    { id: 2, title: "🎭 Semana 2 · Ingenio y humor", range: "Días 8 al 14" },
+    { id: 3, title: "🎨 Semana 3 · Preparativos y creatividad", range: "Días 15 al 21" },
+    { id: 4, title: "✨ Recta final · La magia de la Navidad", range: "Días 22 al 24" }
+  ];
+
+  /* ---------- Estado y Almacenamiento ---------- */
+  var STORAGE_KEY = "adviento-familia-v2";
+
+  function defaultState() {
+    return {
+      title: "Calendario de Adviento · Familia",
+      subtitle: "24 pequeños retos y planes mágicos para disfrutar juntos cada día hasta Nochebuena.",
+      palette: "roja",
+      snow: true,
+      days: JSON.parse(JSON.stringify(DEFAULT_DAYS)),
+      opened: {},
+      done: {},
+      memories: {},
+      simDay: null
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("adviento-familia-v1");
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      var base = defaultState();
+      base.title = typeof parsed.title === "string" && parsed.title.trim() ? parsed.title : base.title;
+      base.subtitle = typeof parsed.subtitle === "string" ? parsed.subtitle : base.subtitle;
+      base.palette = parsed.palette || "roja";
+      base.snow = parsed.snow !== false;
+      if (Array.isArray(parsed.days) && parsed.days.length === 24) {
+        base.days = parsed.days;
+      }
+      base.opened = (parsed.opened && typeof parsed.opened === "object") ? parsed.opened : {};
+      base.done = (parsed.done && typeof parsed.done === "object") ? parsed.done : {};
+      base.memories = (parsed.memories && typeof parsed.memories === "object") ? parsed.memories : {};
+      base.simDay = (typeof parsed.simDay === "number" && parsed.simDay >= 1 && parsed.simDay <= 24) ? parsed.simDay : null;
+      return base;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  /* ---------- Nieve Cayendo en el Fondo ---------- */
+  var snowAnimId = null;
+  function setupSnow() {
+    var canvas = document.getElementById("snow-canvas");
+    var ctx = canvas.getContext("2d");
+    var flakes = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    for (var i = 0; i < 45; i++) {
+      flakes.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.8 + Math.random() * 3.4,
+        speed: 0.5 + Math.random() * 1.1,
+        drift: (Math.random() - 0.5) * 0.5,
+        alpha: 0.35 + Math.random() * 0.55
+      });
+    }
+
+    function draw() {
+      if (!state.snow) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        snowAnimId = null;
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      flakes.forEach(function (f) {
+        f.y += f.speed;
+        f.x += f.drift + Math.sin(f.y * 0.015) * 0.35;
+        if (f.y > canvas.height + 6) {
+          f.y = -6;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 6) f.x = -6;
+        if (f.x < -6) f.x = canvas.width + 6;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 253, 247, " + f.alpha + ")";
+        ctx.fill();
+      });
+      snowAnimId = requestAnimationFrame(draw);
+    }
+
+    if (state.snow && !snowAnimId) draw();
+  }
+
+  /* ---------- Lógica de Fecha Real ---------- */
+  function getUnlockedInfo() {
+    if (state.simDay !== null) {
+      var remSim = 24 - state.simDay;
+      return {
+        maxDay: state.simDay,
+        todayDay: state.simDay,
+        label: "Prueba: " + state.simDay + " dic · " + (remSim === 0 ? "¡Es Nochebuena!" : "Faltan " + remSim + " d")
+      };
+    }
+    var now = new Date();
+    var month = now.getMonth();
+    var day = now.getDate();
+
+    if (month === 11) {
+      var capped = day > 24 ? 24 : day;
+      var rem = 24 - capped;
+      return {
+        maxDay: capped,
+        todayDay: day <= 24 ? day : null,
+        label: day + " de diciembre · " + (rem === 0 ? "¡Feliz Navidad!" : "Faltan " + rem + (rem === 1 ? " día" : " días"))
+      };
+    }
+
+    if (month < 11) {
+      var monthNames = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov"];
+      return {
+        maxDay: 0,
+        todayDay: null,
+        label: day + " " + monthNames[month] + " · Empieza el 1 dic"
+      };
+    }
+
+    return { maxDay: 24, todayDay: null, label: "¡Feliz Navidad!" };
+  }
+
+  /* ---------- Utilidades DOM y Toast ---------- */
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      for (var k in attrs) {
+        var v = attrs[k];
+        if (k === "class") node.className = v;
+        else if (k.slice(0, 2) === "on") node.addEventListener(k.slice(2), v);
+        else if (v === true) node.setAttribute(k, "");
+        else if (v !== false && v != null) node.setAttribute(k, v);
+      }
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      appendChild(node, arguments[i]);
+    }
+    return node;
+  }
+
+  function appendChild(parent, child) {
+    if (child == null || child === false) return;
+    if (Array.isArray(child)) {
+      child.forEach(function (c) { appendChild(parent, c); });
+      return;
+    }
+    parent.append(child.nodeType ? child : document.createTextNode(String(child)));
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.setAttribute("data-show", "1");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      t.setAttribute("data-show", "0");
+    }, 2800);
+  }
+
+  /* ---------- Confeti Navideño ---------- */
+  function launchConfetti() {
+    var canvas = document.getElementById("confetti-canvas");
+    var ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    var colors = ["#D4AF37", "#C62828", "#1B5E3A", "#FFFDF7", "#F4D059"];
+    var pieces = [];
+    for (var i = 0; i < 75; i++) {
+      pieces.push({
+        x: canvas.width * (0.15 + Math.random() * 0.7),
+        y: canvas.height * 0.42,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -5 - Math.random() * 8,
+        size: 6 + Math.random() * 5,
+        color: colors[i % colors.length],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12
+      });
+    }
+    var frame = 0;
+    function step() {
+      frame++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(function (p) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.3;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      if (frame < 80) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- Render Principal ---------- */
+  function applyPalette() {
+    if (state.palette && state.palette !== "roja") {
+      document.documentElement.setAttribute("data-palette", state.palette);
+    } else {
+      document.documentElement.removeAttribute("data-palette");
+    }
+    var snowBtn = document.getElementById("snow-btn");
+    snowBtn.setAttribute("aria-pressed", state.snow ? "true" : "false");
+    snowBtn.textContent = state.snow ? "❄️ Nieve" : "☁️ Sin nieve";
+  }
+
+  function render() {
+    applyPalette();
+    var info = getUnlockedInfo();
+
+    document.getElementById("app-title").textContent = state.title;
+    document.getElementById("app-subtitle").textContent = state.subtitle;
+    document.title = state.title;
+
+    var dateInd = document.getElementById("date-indicator");
+    dateInd.lastChild.textContent = info.label;
+
+    var doneCount = state.days.filter(function (d) { return !!state.done[d.day]; }).length;
+    document.getElementById("progress-text").textContent = "⭐ " + doneCount + " de 24 retos cumplidos";
+    document.getElementById("progress-bar").style.width = Math.round((doneCount / 24) * 100) + "%";
+
+    var todayBtn = document.getElementById("open-today-btn");
+    var progSub = document.getElementById("progress-sub");
+    if (info.todayDay) {
+      todayBtn.disabled = false;
+      todayBtn.textContent = "🎁 Abrir reto del día " + info.todayDay;
+      todayBtn.onclick = function () { openDayModal(info.todayDay); };
+      progSub.textContent = state.opened[info.todayDay]
+        ? "Ya habéis abierto la ventanita del día " + info.todayDay + "."
+        : "¡El sobre del día " + info.todayDay + " ya se puede abrir!";
+    } else if (info.maxDay === 0) {
+      todayBtn.disabled = false;
+      todayBtn.textContent = "🛠️ Simular día";
+      todayBtn.onclick = openSettingsModal;
+      progSub.textContent = "Aún no es diciembre. Simula un día en Personalizar.";
+    } else {
+      todayBtn.disabled = true;
+      todayBtn.textContent = "🎄 ¡Feliz Navidad!";
+      progSub.textContent = "¡Todas las ventanitas del calendario están abiertas!";
+    }
+
+    var root = document.getElementById("calendar-root");
+    root.textContent = "";
+
+    WEEKS.forEach(function (w) {
+      var weekDays = state.days.filter(function (d) { return d.week === w.id; });
+      var section = el("section", { class: "week-block" },
+        el("div", { class: "week-head" },
+          el("h2", null, w.title),
+          el("span", { class: "week-badge" }, w.range)
+        ),
+        el("div", { class: "doors-grid" }, weekDays.map(function (d) {
+          return renderDoor(d, info);
+        }))
+      );
+      root.append(section);
+    });
+  }
+
+  function renderDoor(d, info) {
+    var isUnlocked = d.day <= info.maxDay;
+    var isToday = d.day === info.todayDay;
+    var isOpened = !!state.opened[d.day];
+    var isDone = !!state.done[d.day];
+
+    var doorState = "locked";
+    if (isUnlocked) {
+      if (isDone) doorState = "done";
+      else if (isOpened) doorState = "opened";
+      else doorState = "ready";
+    }
+
+    var cornerIcon = "✨";
+    var centerNode;
+    var tagText;
+
+    if (doorState === "locked") {
+      cornerIcon = "❄️";
+      centerNode = el("div", { class: "door-center" }, "🔒");
+      tagText = d.day + " de dic";
+    } else if (doorState === "ready") {
+      cornerIcon = isToday ? "🔔" : "🎀";
+      centerNode = el("div", { class: "door-center" }, isToday ? "🎁" : "✉️");
+      tagText = isToday ? "¡Hoy toca!" : "Abrir sobre";
+    } else if (doorState === "opened") {
+      cornerIcon = "🎄";
+      centerNode = el("div", { class: "door-center" }, d.emoji);
+      tagText = "Ver reto";
+    } else {
+      cornerIcon = "⭐";
+      centerNode = el("div", { class: "door-center" }, d.emoji);
+      tagText = "✓ ¡Cumplido!";
+    }
+
+    var btn = el("button", {
+      class: "door",
+      type: "button",
+      "data-state": doorState,
+      "data-today": isToday ? "1" : "0",
+      "aria-label": "Día " + d.day + (isUnlocked ? "" : ", bloqueado hasta el " + d.day + " de diciembre"),
+      onclick: function () {
+        if (!isUnlocked) {
+          btn.classList.remove("shake");
+          void btn.offsetWidth;
+          btn.classList.add("shake");
+          var diff = d.day - info.maxDay;
+          if (info.maxDay === 0) {
+            showToast("🔒 Esta ventanita se abre el " + d.day + " de diciembre.");
+          } else {
+            showToast("🔒 ¡Paciencia! Faltan " + diff + (diff === 1 ? " día" : " días") + " para el día " + d.day + ".");
+          }
+          return;
+        }
+        openDayModal(d.day);
+      }
+    },
+      el("div", { class: "door-top" },
+        el("span", { class: "door-num" }, d.day),
+        el("span", { class: "door-corner" }, cornerIcon)
+      ),
+      centerNode,
+      (doorState === "opened" || doorState === "done")
+        ? el("span", { class: "door-preview" }, d.text)
+        : null,
+      el("span", { class: "door-tag" }, tagText)
+    );
+
+    return btn;
+  }
+
+  /* ---------- Modal de Reto del Día ---------- */
+  function openDayModal(dayNum) {
+    var d = state.days.find(function (item) { return item.day === dayNum; });
+    if (!d) return;
+
+    var firstTimeOpening = !state.opened[dayNum];
+    if (firstTimeOpening) {
+      state.opened[dayNum] = true;
+      saveState();
+      render();
+      launchConfetti();
+    }
+
+    var weekObj = WEEKS.find(function (w) { return w.id === d.week; });
+    var isDone = !!state.done[dayNum];
+    var memVal = state.memories[dayNum] || "";
+
+    var modal = document.getElementById("modal");
+    var box = document.getElementById("modal-content");
+    box.textContent = "";
+
+    var doneBtn = el("button", {
+      class: "btn " + (isDone ? "done-active" : "primary"),
+      type: "button",
+      onclick: function () {
+        state.done[dayNum] = !state.done[dayNum];
+        saveState();
+        render();
+        if (state.done[dayNum]) {
+          launchConfetti();
+          showToast("⭐ ¡Reto del día " + dayNum + " cumplido!");
+        }
+        openDayModal(dayNum);
+      }
+    }, isDone ? "⭐ ¡Reto cumplido! (Desmarcar)" : "Marcar como ¡Reto cumplido! ⭐");
+
+    var memInput = el("textarea", {
+      placeholder: "Apunta qué tal lo pasasteis, quién ganó o alguna anécdota divertida…"
+    });
+    memInput.value = memVal;
+    memInput.addEventListener("input", function () {
+      state.memories[dayNum] = memInput.value;
+      saveState();
+    });
+
+    var shareBtn = el("button", {
+      class: "btn",
+      type: "button",
+      onclick: function () {
+        var msg = "🎄 *" + state.title + " — Día " + d.day + "*\n\n" + d.emoji + " " + d.text +
+          (state.memories[dayNum] ? "\n\n📝 Recuerdo: " + state.memories[dayNum] : "");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () {
+            showToast("📋 Reto copiado para compartir por WhatsApp");
+          });
+        } else {
+          showToast("No se pudo copiar automáticamente");
+        }
+      }
+    }, "📲 Compartir por WhatsApp");
+
+    box.append(
+      el("div", { class: "modal-head" },
+        el("span", { class: "modal-week" }, weekObj ? weekObj.title : "Adviento"),
+        el("button", { class: "close-btn", type: "button", onclick: closeModal }, "Cerrar")
+      ),
+      el("div", { class: "challenge-hero" },
+        el("div", { class: "challenge-emoji" }, d.emoji),
+        el("h3", { class: "challenge-day" }, "Día " + d.day + (d.weekend ? " · Fin de semana" : "")),
+        el("p", { class: "challenge-text" }, d.text)
+      ),
+      el("div", { class: "memory-box" },
+        el("label", null, "📝 Recuerdo familiar (se guarda automáticamente)"),
+        memInput
+      ),
+      el("div", { class: "btn-row" }, doneBtn, shareBtn)
+    );
+
+    modal.setAttribute("data-open", "1");
+    document.body.style.overflow = "hidden";
+  }
+
+  /* ---------- Modal de Personalización / Plantilla ---------- */
+  function openSettingsModal() {
+    var modal = document.getElementById("modal");
+    var box = document.getElementById("modal-content");
+    box.textContent = "";
+
+    var titleInp = el("input", { type: "text", value: state.title });
+    var subInp = el("input", { type: "text", value: state.subtitle });
+
+    var simSel = el("select", null,
+      el("option", { value: "" }, "Fecha real del móvil (automático)"),
+      state.days.map(function (d) {
+        return el("option", { value: String(d.day), selected: state.simDay === d.day }, "Simular día " + d.day + " de diciembre");
+      })
+    );
+
+    var palettes = [
+      ["roja", "🎅 Navidad Roja"],
+      ["bosque", "🌲 Bosque Verde"],
+      ["noche", "✨ Noche Dorada"]
+    ];
+
+    var palRow = el("div", { class: "palette-row" }, palettes.map(function (p) {
+      return el("button", {
+        class: "pal-btn",
+        type: "button",
+        "aria-pressed": state.palette === p[0] ? "true" : "false",
+        onclick: function () {
+          state.palette = p[0];
+          saveState();
+          render();
+          openSettingsModal();
+        }
+      }, p[1]);
+    }));
+
+    var daysList = el("div", { style: "max-height:240px;overflow-y:auto;padding-right:4px;margin-top:8px" });
+    state.days.forEach(function (d, idx) {
+      var emoInp = el("input", { type: "text", value: d.emoji, maxlength: "4", "aria-label": "Emoji día " + d.day });
+      var txtInp = el("textarea", { rows: "2", "aria-label": "Texto día " + d.day }, d.text);
+      emoInp.addEventListener("input", function () { state.days[idx].emoji = emoInp.value || "🎁"; saveState(); });
+      txtInp.addEventListener("input", function () { state.days[idx].text = txtInp.value; saveState(); });
+
+      daysList.append(el("div", { class: "day-edit-item" },
+        el("div", { class: "day-edit-top" },
+          el("strong", null, "Día " + d.day),
+          emoInp
+        ),
+        txtInp
+      ));
+    });
+
+    var jsonArea = el("textarea", { rows: "3", placeholder: "Pega aquí el código JSON para importar otro calendario…" });
+
+    box.append(
+      el("div", { class: "modal-head" },
+        el("span", { class: "modal-week" }, "⚙️ Personalizar y Clonar"),
+        el("button", { class: "close-btn", type: "button", onclick: function () {
+          state.title = titleInp.value.trim() || "Calendario de Adviento · Familia";
+          state.subtitle = subInp.value.trim();
+          state.simDay = simSel.value ? parseInt(simSel.value, 10) : null;
+          saveState();
+          closeModal();
+          render();
+          showToast("Cambios guardados");
+        } }, "Guardar y cerrar")
+      ),
+      el("div", { class: "field" },
+        el("label", null, "Título del calendario"),
+        titleInp
+      ),
+      el("div", { class: "field" },
+        el("label", null, "Subtítulo o dedicatoria"),
+        subInp
+      ),
+      el("div", { class: "field" },
+        el("label", null, "Tema de color navideño"),
+        palRow
+      ),
+      el("div", { class: "field" },
+        el("label", null, "Control de fecha"),
+        simSel,
+        el("small", null, "Por defecto respeta la fecha real del móvil. Usa la simulación si quieres probar días futuros.")
+      ),
+      el("div", { class: "field" },
+        el("label", null, "Editar los 24 retos o emojis"),
+        daysList
+      ),
+      el("div", { class: "field" },
+        el("label", null, "Clonar o hacer copia de seguridad (para amiga o prima)"),
+        el("div", { class: "btn-row", style: "margin-bottom:8px" },
+          el("button", { class: "btn", type: "button", onclick: function () {
+            var exportObj = {
+              title: state.title,
+              subtitle: state.subtitle,
+              palette: state.palette,
+              days: state.days
+            };
+            var str = JSON.stringify(exportObj);
+            jsonArea.value = str;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(str).then(function () {
+                showToast("📋 Plantilla copiada al portapapeles");
+              });
+            }
+          } }, "📤 Copiar plantilla para clonar"),
+          el("button", { class: "btn", type: "button", onclick: function () {
+            try {
+              var imp = JSON.parse(jsonArea.value);
+              if (Array.isArray(imp.days) && imp.days.length === 24) {
+                state.title = imp.title || state.title;
+                state.subtitle = imp.subtitle || "";
+                state.palette = imp.palette || "roja";
+                state.days = imp.days;
+                state.opened = {};
+                state.done = {};
+                state.memories = {};
+                saveState();
+                render();
+                closeModal();
+                showToast("✅ Nueva plantilla cargada");
+              } else {
+                showToast("El formato no contiene 24 días válidos");
+              }
+            } catch (e) {
+              showToast("Texto JSON no válido");
+            }
+          } }, "📥 Cargar plantilla pegada"),
+          el("button", { class: "btn", type: "button", onclick: function () {
+            state.opened = {};
+            state.done = {};
+            state.memories = {};
+            saveState();
+            render();
+            showToast("Ventanitas reiniciadas a cero");
+          } }, "🔄 Reiniciar ventanitas")
+        ),
+        jsonArea
+      )
+    );
+
+    modal.setAttribute("data-open", "1");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    document.getElementById("modal").setAttribute("data-open", "0");
+    document.body.style.overflow = "";
+  }
+
+  document.getElementById("modal-backdrop").addEventListener("click", closeModal);
+  document.getElementById("settings-btn").addEventListener("click", openSettingsModal);
+  document.getElementById("snow-btn").addEventListener("click", function () {
+    state.snow = !state.snow;
+    saveState();
+    applyPalette();
+    if (state.snow) setupSnow();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeModal();
+  });
+
+  /* ---------- Soporte Instalación PWA ---------- */
+  var deferredPrompt = null;
+  var installBtn = document.getElementById("install-btn");
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener("click", function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () {
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+  });
+
+  setupSnow();
+  render();
+})();
+</script>
+</body>
+</html>

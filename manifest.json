@@ -1,0 +1,25 @@
+{
+  "name": "Calendario de Adviento · Familia",
+  "short_name": "Adviento",
+  "description": "Calendario de adviento familiar con 24 retos y planes navideños.",
+  "start_url": "./calendario-adviento.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#8E1624",
+  "theme_color": "#8E1624",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
