@@ -1,4 +1,4 @@
-const CACHE_NAME = "adviento-familia-v1";
+const CACHE_NAME = "adviento-familia-v3";
 const ASSETS = [
   "./",
   "./calendario_de_adviento_familia.html",
