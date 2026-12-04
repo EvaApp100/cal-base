@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8E1624">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Adviento Familia">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<title>Calendario de Adviento · Familia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg-top: #7D111E;
+  --bg-bottom: #A81E2E;
+  --surface: #FFFDF8;
+  --surface-alt: #FFF5E4;
+  --fg: #241215;
+  --muted: #6C4A4E;
+  --gold: #F6C453;
+  --gold-deep: #D99B1E;
+  --gold-ink: #2B1700;
+  --pine: #247A4C;
+  --pine-soft: #DCF3E6;
+  --berry: #C82333;
+  --line: rgba(246, 196, 83, 0.35);
+  --shadow: 0 8px 24px rgba(26, 4, 8, 0.28);
+  --font-display: "Fredoka", system-ui, -apple-system, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+body[data-theme="forest"] {
+  --bg-top: #11422C;
+  --bg-bottom: #1D6343;
+  --surface: #FCFFF9;
+  --surface-alt: #EFF9EE;
+  --fg: #12261C;
+  --muted: #466353;
+}
+
+body[data-theme="night"] {
+  --bg-top: #121836;
+  --bg-bottom: #232D5E;
+  --surface: #FFFDF7;
+  --surface-alt: #F6F0DF;
+  --fg: #171B36;
+  --muted: #4D5378;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font-body);
+  color: var(--fg);
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 65%, #5C0B15 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Festive string lights */
+.lights {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 12px 6px;
+  border-top: 3px solid rgba(255, 245, 220, 0.45);
+  overflow: hidden;
+}
+.bulb {
+  width: 11px;
+  height: 16px;
+  border-radius: 50% 50% 45% 45%;
+  margin-top: -1px;
+  position: relative;
+  animation: twinkle 2.2s infinite ease-in-out alternate;
+}
+.bulb::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 4px;
+  background: #2C2C2C;
+  margin: -3px auto 0;
+  border-radius: 2px;
+}
+.bulb:nth-child(4n+1) { background: #FFD166; box-shadow: 0 0 10px #FFD166; animation-delay: 0s; }
+.bulb:nth-child(4n+2) { background: #FF6B6B; box-shadow: 0 0 10px #FF6B6B; animation-delay: 0.4s; }
+.bulb:nth-child(4n+3) { background: #7BF1A8; box-shadow: 0 0 10px #7BF1A8; animation-delay: 0.8s; }
+.bulb:nth-child(4n+4) { background: #72EFDD; box-shadow: 0 0 10px #72EFDD; animation-delay: 1.2s; }
+
+@keyframes twinkle {
+  0% { opacity: 0.55; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1.08); }
+}
+
+.wrap {
+  position: relative;
+  z-index: 4;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 12px max(16px, env(safe-area-inset-left, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Hero card with reindeer */
+.hero {
+  background: var(--surface);
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  padding: 18px 18px 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.hero-top {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.reindeer-badge {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #B81D2D, #7D101C);
+  border: 2px solid var(--gold);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 4.2vw, 1.95rem);
+  margin: 0;
+  line-height: 1.1;
+  color: var(--fg);
+}
+.hero-sub {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  background: var(--surface-alt);
+  border: 1px solid rgba(217, 155, 30, 0.45);
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+button, input, textarea, select {
+  font-family: inherit;
+}
+button { cursor: pointer; }
+
+.btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(36, 18, 21, 0.16);
+  background: var(--surface-alt);
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn.gold {
+  background: var(--gold);
+  border-color: var(--gold-deep);
+  color: var(--gold-ink);
+}
+.btn.pine {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #FFFFFF;
+}
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFDF8;
+  border-color: rgba(255, 248, 224, 0.35);
+}
+
+/* Candy-cane progress */
+.progress-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(36, 18, 21, 0.14);
+}
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.candy-track {
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(36, 18, 21, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(36, 18, 21, 0.12);
+}
+.candy-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #D62839,
+    #D62839 10px,
+    #FFFDF8 10px,
+    #FFFDF8 20px
+  );
+  transition: width 0.35s ease;
+}
+
+/* Week sections */
+.week-title {
+  font-family: var(--font-display);
+  color: #FFFDF8;
+  font-size: 1.2rem;
+  margin: 22px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.week-title small {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.grid-24 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.door {
+  min-height: 112px;
+  border-radius: 18px;
+  border: 2px solid var(--gold);
+  background: linear-gradient(160deg, #C92334 0%, #8E1320 100%);
+  color: #FFFDF8;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.24);
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+body[data-theme="forest"] .door {
+  background: linear-gradient(160deg, #257A52 0%, #154A31 100%);
+}
+body[data-theme="night"] .door {
+  background: linear-gradient(160deg, #2A3773 0%, #161D42 100%);
+}
+.door:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32); }
+.door.locked {
+  background: rgba(255, 253, 248, 0.12);
+  border-color: rgba(255, 245, 220, 0.32);
+  color: rgba(255, 245, 220, 0.72);
+  box-shadow: none;
+}
+.door.opened {
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--gold-deep);
+}
+.door.done {
+  background: var(--pine-soft);
+  color: var(--fg);
+  border-color: var(--pine);
+}
+.door-num {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.door-icon {
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+.door-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+  color: #FFFDF8;
+}
+.door.opened .door-tag {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+.door.done .door-tag {
+  background: var(--pine);
+  color: #FFFFFF;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.shake { animation: shake 0.32s ease; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 3, 6, 0.68);
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--fg);
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.modal-head h2 {
+  font-family: var(--font-display);
+  margin: 0;
+  font-size: 1.35rem;
+}
+.close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.14);
+  background: var(--surface-alt);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.challenge-card {
+  margin-top: 12px;
+  background: var(--surface-alt);
+  border: 1.5px solid rgba(217, 155, 30, 0.35);
+  border-radius: 18px;
+  padding: 14px;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.field { margin-top: 12px; }
+.field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: var(--muted);
+}
+.field input, .field textarea, .field select {
+  width: 100%;
+  border: 1.5px solid rgba(36, 18, 21, 0.18);
+  border-radius: 12px;
+  padding: 9px 12px;
+  background: #FFFFFF;
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+.field textarea { min-height: 76px; resize: vertical; }
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%) translateY(20px);
+  background: #231215;
+  color: #FFFDF8;
+  border: 1.5px solid var(--gold);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+<canvas id="snow-canvas"></canvas>
+
+<div class="lights" aria-hidden="true" id="lights-bar"></div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="reindeer-badge" aria-hidden="true">
+        <svg viewBox="0 0 96 96" width="66" height="66">
+          <line x1="34" y1="34" x2="25" y2="18" stroke="#F0BD82" stroke-width="5" stroke-linecap="round"/>
+          <line x1="29" y1="25" x2="20" y2="23" stroke="#F0BD82" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="62" y1="34" x2="71" y2="18" stroke="#F0BD82" stroke-width="5" stroke-linecap="round"/>
+          <line x1="67" y1="25" x2="76" y2="23" stroke="#F0BD82" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="22" cy="43" rx="9" ry="5.5" fill="#C9874E"/>
+          <ellipse cx="74" cy="43" rx="9" ry="5.5" fill="#C9874E"/>
+          <circle cx="48" cy="52" r="21" fill="#C9874E" stroke="#895328" stroke-width="2.5"/>
+          <polygon points="33,37 56,14 70,38" fill="#E02438"/>
+          <rect x="30" y="33" width="42" height="8" rx="4" fill="#FFFDF8"/>
+          <circle cx="56" cy="13" r="5.5" fill="#FFFDF8"/>
+          <circle cx="40" cy="48" r="3.3" fill="#211210"/>
+          <circle cx="56" cy="48" r="3.3" fill="#211210"/>
+          <circle cx="41" cy="46.8" r="1.2" fill="#FFFFFF"/>
+          <circle cx="57" cy="46.8" r="1.2" fill="#FFFFFF"/>
+          <circle cx="48" cy="56" r="5.5" fill="#E63946"/>
+          <circle cx="46.3" cy="54.2" r="1.8" fill="#FFB3B8"/>
+          <rect x="25" y="67" width="46" height="10" rx="5" fill="#268552"/>
+          <rect x="53" y="72" width="11" height="15" rx="4.5" fill="#268552"/>
+        </svg>
+      </div>
+      <div>
+        <h1 id="cal-title">Calendario de Adviento · Familia</h1>
+        <p class="hero-sub" id="cal-sub">24 retos y planes navideños para disfrutar juntos</p>
+        <div class="date-pill" id="date-indicator">🎄 Hoy: 4 de diciembre</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn gold" type="button" id="open-today-btn">🎁 Abrir reto de hoy</button>
+      <button class="btn" type="button" id="snow-toggle-btn">❄️ Pausar nieve</button>
+      <button class="btn" type="button" id="custom-btn">⚙️ Personalizar</button>
+      <button class="btn" type="button" id="reset-btn">🔄 Reiniciar progreso</button>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-meta">
+        <span id="opened-count">Abiertos: 0 / 24</span>
+        <span id="done-count">Retos cumplidos: 0 ⭐</span>
+      </div>
+      <div class="candy-track">
+        <div class="candy-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="weeks-container"></main>
+</div>
+
+<!-- Day Challenge Modal -->
+<div class="modal-backdrop" id="day-modal" role="dialog" aria-modal="true" aria-labelledby="modal-day-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-day-title">Día 1</h2>
+      <button class="close-btn" type="button" id="close-day-modal" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="challenge-card" id="modal-challenge-text"></div>
+    <div class="field">
+      <label for="memory-input">📸 Recuerdo o nota de la familia para este día</label>
+      <textarea id="memory-input" placeholder="Escribe qué pasó, quién ganó o qué os hizo reír..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn pine" type="button" id="toggle-done-btn">⭐ Marcar reto cumplido</button>
+      <button class="btn gold" type="button" id="save-memory-btn">💾 Guardar recuerdo</button>
+      <button class="btn" type="button" id="share-wa-btn">📲 Compartir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customize Modal -->
+<div class="modal-backdrop" id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="custom-modal-title">⚙️ Personalizar calendario</h2>
+      <button class="close-btn" type="button" id="close-custom-modal" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="field">
+      <label for="title-input">Título del calendario (ideal para clonar a tu amiga o prima)</label>
+      <input id="title-input" type="text">
+    </div>
+
+    <div class="field">
+      <label for="theme-select">Color navideño</label>
+      <select id="theme-select">
+        <option value="classic">❤️ Navidad Roja & Reno</option>
+        <option value="forest">🌲 Bosque Encantado Verde</option>
+        <option value="night">✨ Noche Dorada</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="sim-day-select">Simular día de diciembre (0 = fecha real del dispositivo)</label>
+      <select id="sim-day-select"></select>
+    </div>
+
+    <div class="field">
+      <label for="edit-day-select">Editar texto de un día concreto</label>
+      <select id="edit-day-select"></select>
+      <textarea id="edit-day-text" style="margin-top:8px;"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn pine" type="button" id="save-custom-btn">Guardar cambios</button>
+      <button class="btn gold" type="button" id="copy-json-btn">📋 Copiar JSON para clonar</button>
+      <button class="btn" type="button" id="restore-default-btn">Restaurar 24 retos originales</button>
+    </div>
+
+    <div class="field">
+      <label for="import-json-area">Pegar JSON de otro calendario para cargarlo</label>
+      <textarea id="import-json-area" placeholder='{"title":"...","days":[...]}'></textarea>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="import-json-btn">Importar JSON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Service Worker registration
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+
+  var DEFAULT_DAYS = [
+    { day: 1, emoji: "🎄", title: "Misión secreta de adornos", text: "Hoy toca misión secreta: cada uno debe esconder un adorno navideño por casa; el primero en encontrar todos los demás gana elegir la cena de mañana." },
+    { day: 2, emoji: "❄️", title: "Concurso exprés de diseño", text: "Concurso exprés de diseño: tenéis 10 minutos para hacer el copo de nieve de papel más original usando solo folios y tijeras." },
+    { day: 3, emoji: "🎤", title: "Karaoke navideño", text: "Karaoke navideño: elegid un villancico y cantadlo cambiando la letra por cosas graciosas que os hayan pasado hoy." },
+    { day: 4, emoji: "📸", title: "Reto de fotografía", text: "Reto de fotografía: haced la foto familiar más absurda o divertida posible usando algún gorro, bufanda o espumillón de casa." },
+    { day: 5, emoji: "🍪", title: "Tarde de reposteros", text: "Tarde de reposteros: toca preparar galletas navideñas o decorar magdalenas con lo que tengamos en la despensa." },
+    { day: 6, emoji: "✨", title: "Luces y chocolate caliente", text: "Excursión nocturna a ver las luces de Navidad de la ciudad o del barrio con parada obligatoria para tomar chocolate caliente." },
+    { day: 7, emoji: "🎲", title: "Noche de juegos de mesa", text: "Noche de juegos de mesa: hoy se apagan todas las pantallas después de cenar y jugamos dos partidas rápidas al juego que elijáis vosotros." },
+    { day: 8, emoji: "🎭", title: "Adivina la película", text: "Adivina la película: cada uno representa con mímica una película navideña o de aventuras (sin hablar) hasta que los demás la acierten." },
+    { day: 9, emoji: "💌", title: "Nota secreta en la almohada", text: "Escribid una nota secreta de agradecimiento o un cumplido divertido y dejadla escondida en la almohada de otro miembro de la familia." },
+    { day: 10, emoji: "🗼", title: "Reto de equilibrio", text: "Reto de equilibrio: construid la torre más alta posible usando solo cartas, vasos de plástico o rollos de papel higiénico en 5 minutos." },
+    { day: 11, emoji: "🧺", title: "Cena de picnic en el salón", text: "Cena temática \"al revés\" o cena de picnic en el salón encima de una manta." },
+    { day: 12, emoji: "🗺️", title: "Búsqueda del tesoro", text: "Búsqueda del tesoro por toda la casa con pistas escritas que lleven a un pequeño premio dulce." },
+    { day: 13, emoji: "🍿", title: "Maratón de cine en pijama", text: "Maratón de cine navideño en pijama con palomitas caseras." },
+    { day: 14, emoji: "🎁", title: "Operación solidaridad", text: "Operación solidaridad: elegid algún libro, juego o juguete en buen estado que ya no uséis para donarlo esta semana." },
+    { day: 15, emoji: "🦌", title: "Dibujo a ciegas", text: "Concurso de dibujo a ciegas: dibujad un reno o un árbol de Navidad con los ojos vendados." },
+    { day: 16, emoji: "🎶", title: "DJ por un día", text: "Hoy toca DJ por un día: cada uno elige tres canciones para crear la lista oficial de estas fiestas en casa." },
+    { day: 17, emoji: "🤪", title: "Historia absurda por turnos", text: "Reto del teléfono escacharrado: inventad una historia navideña absurda frase a frase entre todos." },
+    { day: 18, emoji: "🏷️", title: "Etiquetas para regalos", text: "Diseñad y fabricad vuestras propias etiquetas personalizadas para los regalos de este año." },
+    { day: 19, emoji: "🌲", title: "Manualidades de invierno", text: "Tarde de manualidades: cread un centro de mesa o un adorno para la puerta usando piñas, ramas o material reciclado." },
+    { day: 20, emoji: "🎡", title: "Mercadillo navideño", text: "Paseo por un mercadillo navideño o feria local para elegir un adorno nuevo entre los dos." },
+    { day: 21, emoji: "🧦", title: "Batalla de calcetines", text: "Guerra de bolas de nieve... ¡con calcetines enrollados! 5 minutos de batalla campal en el salón antes de dormir." },
+    { day: 22, emoji: "⛺", title: "Campamento con linternas", text: "Campamento en el salón: montad un fuerte con sábanas, cojines y linternas para leer un rato dentro." },
+    { day: 23, emoji: "🎀", title: "Kit de bienvenida", text: "Preparación del kit de bienvenida: dejad listo un detalle especial para la visita navideña (una nota, algo de comer o un dibujo)." },
+    { day: 24, emoji: "🌟", title: "¡Hoy vale todo!", text: "¡Hoy vale todo! Elegid juntos qué tradición nueva queréis estrenar esta noche en familia." }
+  ];
+
+  var WEEKS = [
+    { label: "Semana 1: Arrancando el ambiente", badge: "Días 1–7", range: [1, 7] },
+    { label: "Semana 2: Ingenio y humor", badge: "Días 8–14", range: [8, 14] },
+    { label: "Semana 3: Preparativos y creatividad", badge: "Días 15–21", range: [15, 21] },
+    { label: "Recta final: La magia de la Navidad", badge: "Días 22–24", range: [22, 24] }
+  ];
+
+  var STORAGE_KEY = "calendario_adviento_familia_state_v1";
+
+  function defaultState() {
+    return {
+      title: "Calendario de Adviento · Familia",
+      theme: "classic",
+      simDay: 0,
+      days: DEFAULT_DAYS.map(function (d) { return Object.assign({}, d); }),
+      opened: {},
+      done: {},
+      memories: {}
+    };
+  }
+
+  var state = defaultState();
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      state = Object.assign(defaultState(), parsed);
+      if (!Array.isArray(state.days) || state.days.length !== 24) {
+        state.days = DEFAULT_DAYS.map(function (d) { return Object.assign({}, d); });
+      }
+    }
+  } catch (e) {}
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2300);
+  }
+
+  function getActiveDay() {
+    if (state.simDay >= 1 && state.simDay <= 24) return state.simDay;
+    var now = new Date();
+    if (now.getMonth() === 11) {
+      return Math.min(24, Math.max(1, now.getDate()));
+    }
+    return 4;
+  }
+
+  function applyTheme() {
+    document.body.setAttribute("data-theme", state.theme || "classic");
+    document.getElementById("cal-title").textContent = state.title || "Calendario de Adviento · Familia";
+    var active = getActiveDay();
+    var modeText = state.simDay ? " (simulado)" : "";
+    document.getElementById("date-indicator").textContent = "🎄 Hoy: " + active + " de diciembre" + modeText;
+  }
+
+  // Festive lights bar
+  var lightsBar = document.getElementById("lights-bar");
+  for (var b = 0; b < 22; b++) {
+    var bulb = document.createElement("span");
+    bulb.className = "bulb";
+    lightsBar.appendChild(bulb);
+  }
+
+  // Confetti burst
+  function launchConfetti() {
+    var colors = ["#FFD166", "#FF595E", "#8AC926", "#1982C4", "#FFFFFF"];
+    for (var i = 0; i < 36; i++) {
+      var piece = document.createElement("div");
+      var left = Math.random() * 100;
+      var dur = 1.1 + Math.random() * 1.1;
+      var size = 7 + Math.random() * 7;
+      piece.style.cssText =
+        "position:fixed;top:-14px;left:" + left + "vw;width:" + size + "px;height:" + (size * 0.65) +
+        "px;background:" + colors[i % colors.length] + ";border-radius:2px;z-index:60;pointer-events:none;" +
+        "transition:transform " + dur + "s cubic-bezier(.2,.7,.3,1), opacity " + dur + "s ease;";
+      document.body.appendChild(piece);
+      (function (el) {
+        requestAnimationFrame(function () {
+          el.style.transform = "translateY(" + (window.innerHeight + 40) + "px) rotate(" + (360 + Math.random() * 540) + "deg)";
+          el.style.opacity = "0";
+        });
+        setTimeout(function () { el.remove(); }, dur * 1000 + 80);
+      })(piece);
+    }
+  }
+
+  // Render calendar
+  var activeDayModal = null;
+
+  function renderCalendar() {
+    applyTheme();
+    var active = getActiveDay();
+    var container = document.getElementById("weeks-container");
+    container.textContent = "";
+
+    var openedCount = 0;
+    var doneCount = 0;
+
+    WEEKS.forEach(function (w) {
+      var h2 = document.createElement("h2");
+      h2.className = "week-title";
+      h2.append(w.label);
+      var small = document.createElement("small");
+      small.textContent = w.badge;
+      h2.append(small);
+      container.appendChild(h2);
+
+      var grid = document.createElement("div");
+      grid.className = "grid-24";
+
+      for (var d = w.range[0]; d <= w.range[1]; d++) {
+        var item = state.days[d - 1];
+        var isUnlocked = d <= active;
+        var isOpened = !!state.opened[d];
+        var isDone = !!state.done[d];
+        if (isOpened) openedCount++;
+        if (isDone) doneCount++;
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "door" + (!isUnlocked ? " locked" : isDone ? " done" : isOpened ? " opened" : "");
+        btn.setAttribute("data-day", String(d));
+
+        var numEl = document.createElement("span");
+        numEl.className = "door-num";
+        numEl.textContent = String(d);
+
+        var iconEl = document.createElement("span");
+        iconEl.className = "door-icon";
+        iconEl.textContent = !isUnlocked ? "🔒" : isDone ? "⭐" : isOpened ? item.emoji : "🎁";
+
+        var tagEl = document.createElement("span");
+        tagEl.className = "door-tag";
+        if (!isUnlocked) {
+          var diff = d - active;
+          tagEl.textContent = "Faltan " + diff + (diff === 1 ? " día" : " días");
+        } else if (isDone) {
+          tagEl.textContent = "¡Cumplido!";
+        } else if (isOpened) {
+          tagEl.textContent = "Abierto";
+        } else {
+          tagEl.textContent = "Abrir";
+        }
+
+        btn.append(numEl, iconEl, tagEl);
+
+        (function (dayNum, unlocked, doorBtn) {
+          btn.addEventListener("click", function () {
+            if (!unlocked) {
+              doorBtn.classList.remove("shake");
+              void doorBtn.offsetWidth;
+              doorBtn.classList.add("shake");
+              showToast("🔒 Ese día aún no ha llegado. ¡Paciencia!");
+              return;
+            }
+            openDayModal(dayNum);
+          });
+        })(d, isUnlocked, btn);
+
+        grid.appendChild(btn);
+      }
+
+      container.appendChild(grid);
+    });
+
+    document.getElementById("opened-count").textContent = "Abiertos: " + openedCount + " / 24";
+    document.getElementById("done-count").textContent = "Retos cumplidos: " + doneCount + " ⭐";
+    document.getElementById("progress-fill").style.width = Math.round((doneCount / 24) * 100) + "%";
+  }
+
+  function openDayModal(dayNum) {
+    activeDayModal = dayNum;
+    var wasOpened = !!state.opened[dayNum];
+    if (!wasOpened) {
+      state.opened[dayNum] = true;
+      saveState();
+      renderCalendar();
+      launchConfetti();
+    }
+    var item = state.days[dayNum - 1];
+    document.getElementById("modal-day-title").textContent = item.emoji + " Día " + dayNum + " · " + item.title;
+    document.getElementById("modal-challenge-text").textContent = item.text;
+    document.getElementById("memory-input").value = state.memories[dayNum] || "";
+
+    var doneBtn = document.getElementById("toggle-done-btn");
+    var isDone = !!state.done[dayNum];
+    doneBtn.textContent = isDone ? "✅ Reto cumplido (desmarcar)" : "⭐ Marcar reto cumplido";
+
+    document.getElementById("day-modal").classList.add("open");
+  }
+
+  document.getElementById("close-day-modal").addEventListener("click", function () {
+    document.getElementById("day-modal").classList.remove("open");
+  });
+
+  document.getElementById("toggle-done-btn").addEventListener("click", function () {
+    if (!activeDayModal) return;
+    var nowDone = !state.done[activeDayModal];
+    if (nowDone) {
+      state.done[activeDayModal] = true;
+      launchConfetti();
+      showToast("⭐ ¡Reto del día " + activeDayModal + " cumplido!");
+    } else {
+      delete state.done[activeDayModal];
+      showToast("Reto desmarcado");
+    }
+    saveState();
+    renderCalendar();
+    document.getElementById("toggle-done-btn").textContent = nowDone
+      ? "✅ Reto cumplido (desmarcar)"
+      : "⭐ Marcar reto cumplido";
+  });
+
+  document.getElementById("save-memory-btn").addEventListener("click", function () {
+    if (!activeDayModal) return;
+    var txt = document.getElementById("memory-input").value.trim();
+    if (txt) state.memories[activeDayModal] = txt;
+    else delete state.memories[activeDayModal];
+    saveState();
+    showToast("💾 Recuerdo guardado");
+  });
+
+  document.getElementById("share-wa-btn").addEventListener("click", function () {
+    if (!activeDayModal) return;
+    var item = state.days[activeDayModal - 1];
+    var mem = state.memories[activeDayModal] ? "\n📸 Recuerdo: " + state.memories[activeDayModal] : "";
+    var shareText = "🎄 " + state.title + " — Día " + activeDayModal + " (" + item.title + "):\n" + item.text + mem;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareText).then(function () {
+        showToast("📋 Reto copiado para compartir");
+      });
+    } else {
+      showToast(shareText);
+    }
+  });
+
+  document.getElementById("open-today-btn").addEventListener("click", function () {
+    openDayModal(getActiveDay());
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("¿Quieres borrar las casillas abiertas, cumplidos y recuerdos?")) return;
+    state.opened = {};
+    state.done = {};
+    state.memories = {};
+    saveState();
+    renderCalendar();
+    showToast("🔄 Progreso reiniciado");
+  });
+
+  // Customization modal
+  var simSelect = document.getElementById("sim-day-select");
+  var optReal = document.createElement("option");
+  optReal.value = "0";
+  optReal.textContent = "0 — Usar fecha real de hoy";
+  simSelect.appendChild(optReal);
+
+  var editSelect = document.getElementById("edit-day-select");
+  for (var i = 1; i <= 24; i++) {
+    var o1 = document.createElement("option");
+    o1.value = String(i);
+    o1.textContent = "Simular día " + i + " de diciembre";
+    simSelect.appendChild(o1);
+
+    var o2 = document.createElement("option");
+    o2.value = String(i);
+    o2.textContent = "Día " + i + " — " + state.days[i - 1].title;
+    editSelect.appendChild(o2);
+  }
+
+  function syncEditBox() {
+    var dNum = parseInt(editSelect.value, 10) || 1;
+    document.getElementById("edit-day-text").value = state.days[dNum - 1].text;
+  }
+
+  editSelect.addEventListener("change", syncEditBox);
+
+  document.getElementById("custom-btn").addEventListener("click", function () {
+    document.getElementById("title-input").value = state.title;
+    document.getElementById("theme-select").value = state.theme || "classic";
+    simSelect.value = String(state.simDay || 0);
+    for (var k = 0; k < 24; k++) {
+      editSelect.options[k].textContent = "Día " + (k + 1) + " — " + state.days[k].title;
+    }
+    syncEditBox();
+    document.getElementById("custom-modal").classList.add("open");
+  });
+
+  document.getElementById("close-custom-modal").addEventListener("click", function () {
+    document.getElementById("custom-modal").classList.remove("open");
+  });
+
+  document.getElementById("save-custom-btn").addEventListener("click", function () {
+    state.title = document.getElementById("title-input").value.trim() || "Calendario de Adviento · Familia";
+    state.theme = document.getElementById("theme-select").value;
+    state.simDay = parseInt(simSelect.value, 10) || 0;
+    var editNum = parseInt(editSelect.value, 10) || 1;
+    var newText = document.getElementById("edit-day-text").value.trim();
+    if (newText) state.days[editNum - 1].text = newText;
+    saveState();
+    renderCalendar();
+    document.getElementById("custom-modal").classList.remove("open");
+    showToast("✅ Cambios guardados");
+  });
+
+  document.getElementById("copy-json-btn").addEventListener("click", function () {
+    var payload = JSON.stringify({ title: state.title, theme: state.theme, days: state.days }, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(function () {
+        showToast("📋 JSON copiado para clonar calendario");
+      });
+    }
+  });
+
+  document.getElementById("restore-default-btn").addEventListener("click", function () {
+    state.days = DEFAULT_DAYS.map(function (d) { return Object.assign({}, d); });
+    syncEditBox();
+    saveState();
+    renderCalendar();
+    showToast("🎄 24 retos originales restaurados");
+  });
+
+  document.getElementById("import-json-btn").addEventListener("click", function () {
+    var raw = document.getElementById("import-json-area").value.trim();
+    if (!raw) return;
+    try {
+      var imp = JSON.parse(raw);
+      if (imp.title) state.title = String(imp.title);
+      if (imp.theme) state.theme = String(imp.theme);
+      if (Array.isArray(imp.days) && imp.days.length === 24) {
+        state.days = imp.days;
+      }
+      saveState();
+      renderCalendar();
+      document.getElementById("custom-modal").classList.remove("open");
+      showToast("✅ Calendario importado");
+    } catch (e) {
+      showToast("❌ El JSON no tiene un formato válido");
+    }
+  });
+
+  // Gentle snow animation
+  var canvas = document.getElementById("snow-canvas");
+  var ctx = canvas.getContext("2d");
+  var snowEnabled = true;
+  var flakes = [];
+
+  function resizeSnow() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeSnow);
+  resizeSnow();
+
+  for (var f = 0; f < 55; f++) {
+    flakes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1.5 + Math.random() * 3.2,
+      vy: 0.6 + Math.random() * 1.3,
+      vx: -0.4 + Math.random() * 0.8,
+      a: 0.45 + Math.random() * 0.5
+    });
+  }
+
+  function tickSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (snowEnabled) {
+      flakes.forEach(function (fl) {
+        fl.y += fl.vy;
+        fl.x += fl.vx + Math.sin(fl.y * 0.015) * 0.25;
+        if (fl.y > canvas.height) { fl.y = -8; fl.x = Math.random() * canvas.width; }
+        if (fl.x > canvas.width) fl.x = 0;
+        if (fl.x < 0) fl.x = canvas.width;
+        ctx.beginPath();
+        ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 253, 248, " + fl.a + ")";
+        ctx.fill();
+      });
+    }
+    requestAnimationFrame(tickSnow);
+  }
+  tickSnow();
+
+  document.getElementById("snow-toggle-btn").addEventListener("click", function () {
+    snowEnabled = !snowEnabled;
+    this.textContent = snowEnabled ? "❄️ Pausar nieve" : "❄️ Activar nieve";
+  });
+
+  renderCalendar();
+})();
+</script>
+</body>
+</html>
