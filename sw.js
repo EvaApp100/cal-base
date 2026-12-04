@@ -1,7 +1,7 @@
 const CACHE_NAME = "adviento-familia-v3";
 const ASSETS = [
   "./",
-  "./calendario_de_adviento_familia.html",
+  "./index.html",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
@@ -44,7 +44,7 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match("./calendario_de_adviento_familia.html"));
+        .catch(() => caches.match("./index.html"));
     })
   );
 });
